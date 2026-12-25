@@ -38,6 +38,7 @@
         /// <returns></returns>
         /// <see href="http://www.codeproject.com/dotnet/encryption_decryption.asp" />
         /// <see href="http://dobon.net/vb/dotnet/string/encryptstring.html" />
+        [Obsolete("Unsicher (DES mit fest hinterlegtem Schlüssel). EncryptString(source, key) verwenden.")]
         public static string EncryptString(string source)
         {
             if (string.IsNullOrEmpty(source))
@@ -93,6 +94,7 @@
         /// <returns></returns>
         /// <see href="http://www.codeproject.com/dotnet/encryption_decryption.asp" />
         /// <see href="http://dobon.net/vb/dotnet/string/encryptstring.html" />
+        [Obsolete("Nur noch zum Lesen von Altdaten. Neue Daten mit EncryptString(source, key) und DecryptString(source, key) verarbeiten.")]
         public static string DecryptString(string source)
         {
             if (string.IsNullOrEmpty(source))
