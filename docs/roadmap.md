@@ -11,10 +11,10 @@ Entwurf, Stand 2026-12-26. Die Punkte sind aus dem Code, den Build-Warnungen und
 - [x] NuGet-Pakete auf den neuesten Stand der 10er-Linie gebracht, `log4net` direkt auf 3.6.0 (keine bekannten Lücken mehr)
 - [x] Testprojekt `tests/Base.Tests` angelegt (xUnit v3), bisher für `LogLeave<T>` und `StreamHelper`
 - [x] `LogLeave<T>` bei `null` und unvollständiges Lesen in `StreamHelper` (CA2022) korrigiert
+- [x] `StringHelper.GenerateHash` liefert einen stabilen SHA-256-Hash statt `GetHashCode()`
 
 ## 1. Sicherheit und Fehler
 
-- [ ] **`StringHelper.GenerateHash` korrigieren.** Laut Dokumentation MD5, tatsächlich `string.GetHashCode()`. Dieser Wert ist in .NET bei jedem Programmstart ein anderer und darf nicht gespeichert oder zwischen Prozessen verglichen werden.
 - [ ] **`EncryptString`/`DecryptString` ablösen.** Verwendet DES mit fest im Code hinterlegtem Schlüssel, der zugleich als IV dient. Das bietet keinen wirksamen Schutz. Neue Variante mit AES-GCM und übergebenem Schlüssel anbieten, die alte als `[Obsolete]` markieren und zum Lesen vorhandener Daten vorerst behalten.
 
 ## 2. Qualitätssicherung

@@ -4,15 +4,16 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
-    using System.Globalization;
+    using System.Security.Cryptography;
 
     public static partial class StringHelper
     {
         /// <summary>
-        /// Generate a MD5 hash from a given string.
+        /// Generates a stable SHA-256 hash (UTF-8) from a given string.
         /// </summary>
         /// <param name="input">The input.</param>
-        /// <returns></returns>
+        /// <returns>The hash as 64 upper case hex digits, or the unchanged input if it is null or empty.</returns>
+        /// <remarks>Not suitable for storing passwords.</remarks>
         public static string GenerateHash(string input)
         {
             if (string.IsNullOrEmpty(input))
@@ -21,7 +22,7 @@
             }
             else
             {
-                return input.GetHashCode().ToString(@"X", CultureInfo.InvariantCulture);
+                return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input)));
             }
         }
 
