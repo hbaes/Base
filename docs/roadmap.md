@@ -12,12 +12,12 @@ Entwurf, Stand 2026-12-26. Die Punkte sind aus dem Code, den Build-Warnungen und
 - [x] Testprojekt `tests/Base.Tests` angelegt (xUnit v3), bisher für `LogLeave<T>` und `StreamHelper`
 - [x] `LogLeave<T>` bei `null` und unvollständiges Lesen in `StreamHelper` (CA2022) korrigiert
 - [x] `StringHelper.GenerateHash` liefert einen stabilen SHA-256-Hash statt `GetHashCode()`
-- [x] `EncryptString`/`DecryptString` mit AES-256-GCM und übergebenem Schlüssel, alte DES-Varianten als `[Obsolete]` markiert
+- [x] `EncryptString`/`DecryptString` mit AES-256-GCM und übergebenem Schlüssel, alte DES-Varianten mit fest hinterlegtem Schlüssel entfernt
 - [x] CI-Build mit GitHub Actions: Build, Tests und Prüfung auf anfällige Pakete
 
 ## 1. Sicherheit und Fehler
 
-- [ ] **Altdaten umstellen und alte Verschlüsselung entfernen.** Anwendungen verschlüsseln ihre mit DES gespeicherten Daten neu und ändern enthaltene Passwörter, denn der alte Schlüssel steht im Quellcode. Danach `EncryptString(source)` und `DecryptString(source)` löschen.
+- Derzeit keine offenen Punkte.
 
 ## 2. Qualitätssicherung
 

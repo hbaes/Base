@@ -78,23 +78,10 @@ public class StringHelperEncryptionTests
         Assert.Throws<ArgumentNullException>(() => StringHelper.DecryptString("Text", null!));
     }
 
-#pragma warning disable CS0618 // Altdaten müssen lesbar bleiben
-    // Referenzwert unabhängig von StringHelper berechnet
-    private const string LegacyEncrypted = "PNUDOce0npj20POuzaNwV6+wlDwHdrqo";
-
     [Fact]
-    public void Altdaten_BleibenLesbarUndLassenSichUmstellen()
+    public void Decrypt_AltesDesFormat_Wirft()
     {
-        var plain = StringHelper.DecryptString(LegacyEncrypted);
-
-        Assert.Equal("Grüße aus Altdaten", plain);
-        Assert.Equal(plain, StringHelper.DecryptString(StringHelper.EncryptString(plain, _key), _key));
+        // Wert der entfernten DES-Variante
+        Assert.ThrowsAny<CryptographicException>(() => StringHelper.DecryptString("PNUDOce0npj20POuzaNwV6+wlDwHdrqo", _key));
     }
-
-    [Fact]
-    public void AltdatenMitNeuerMethode_Wirft()
-    {
-        Assert.ThrowsAny<CryptographicException>(() => StringHelper.DecryptString(LegacyEncrypted, _key));
-    }
-#pragma warning restore CS0618
 }

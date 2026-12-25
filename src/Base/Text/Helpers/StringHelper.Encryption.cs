@@ -1,149 +1,107 @@
 ﻿namespace Base.Text
 {
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
     using System.Security.Cryptography;
-    using System.IO;
+    using System.Text;
 
     public static partial class StringHelper
     {
         /// <summary>
-        /// Gets the crypt key.
+        /// Length of the encryption key in bytes (AES-256).
         /// </summary>
-        /// <value>The crypt key.</value>
-        private static byte[] cryptKey
-        {
-            get
-            {
-                return new byte[]
-				{
-					0x0E,
-					0x41,
-					0x6A,
-					0x29,
-					0x94,
-					0x12,
-					0xEB,
-					0x63
-				};
-            }
-        }        
+        public const int EncryptionKeyLength = 32;
+
+        // Aufbau der verschlüsselten Daten: Version (1) | Nonce (12) | Tag (16) | Geheimtext
+        private const byte EncryptionVersion = 1;
+        private const int EncryptionNonceLength = 12;
+        private const int EncryptionTagLength = 16;
+        private const int EncryptionHeaderLength = 1 + EncryptionNonceLength + EncryptionTagLength;
 
         /// <summary>
-        /// Encrypt a string.
+        /// Generates a random key for <see cref="EncryptString(string, byte[])"/>.
+        /// </summary>
+        /// <returns>A new key with <see cref="EncryptionKeyLength"/> bytes.</returns>
+        /// <remarks>Keep the key secret and never store it in source code or next to the encrypted data.</remarks>
+        public static byte[] GenerateEncryptionKey()
+        {
+            return RandomNumberGenerator.GetBytes(EncryptionKeyLength);
+        }
+
+        /// <summary>
+        /// Encrypts a string with AES-256-GCM. Every call returns a different result, because a random nonce is used.
         /// </summary>
         /// <param name="source">The source.</param>
-        /// <returns></returns>
-        /// <see href="http://www.codeproject.com/dotnet/encryption_decryption.asp" />
-        /// <see href="http://dobon.net/vb/dotnet/string/encryptstring.html" />
-        [Obsolete("Unsicher (DES mit fest hinterlegtem Schlüssel). EncryptString(source, key) verwenden.")]
-        public static string EncryptString(string source)
+        /// <param name="key">The secret key with <see cref="EncryptionKeyLength"/> bytes.</param>
+        /// <returns>The encrypted string as Base64, or the unchanged source if it is null or empty.</returns>
+        /// <exception cref="ArgumentNullException">thrown when <paramref name="key"/> is null</exception>
+        /// <exception cref="ArgumentException">thrown when <paramref name="key"/> has the wrong length</exception>
+        public static string EncryptString(string source, byte[] key)
         {
+            CheckEncryptionKey(key);
             if (string.IsNullOrEmpty(source))
             {
                 return source;
             }
-            else
+
+            var plainText = Encoding.UTF8.GetBytes(source);
+            var data = new byte[EncryptionHeaderLength + plainText.Length];
+            data[0] = EncryptionVersion;
+            var nonce = data.AsSpan(1, EncryptionNonceLength);
+            var tag = data.AsSpan(1 + EncryptionNonceLength, EncryptionTagLength);
+            RandomNumberGenerator.Fill(nonce);
+
+            using (var aes = new AesGcm(key, EncryptionTagLength))
             {
-                byte[] bytIn = Encoding.UTF8.GetBytes(source);
-
-                // create a MemoryStream so that the process can be done without I/O files
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    using (DESCryptoServiceProvider mobjCryptoService =
-                         new DESCryptoServiceProvider())
-                    {
-                        byte[] bytKey = cryptKey;
-
-                        // set the private key
-                        mobjCryptoService.Key = bytKey;
-                        mobjCryptoService.IV = bytKey;
-
-                        // create an Encryptor from the Provider Service instance
-                        using (ICryptoTransform encrypto = mobjCryptoService.CreateEncryptor())
-                        {
-                            // create Crypto Stream that transforms a stream using the encryption
-                            using (CryptoStream cs = new CryptoStream(
-                                ms,
-                                encrypto,
-                                CryptoStreamMode.Write))
-                            {
-                                // write out encrypted content into MemoryStream
-                                cs.Write(bytIn, 0, bytIn.Length);
-                                cs.FlushFinalBlock();
-
-                                // http://www.codeproject.com/dotnet/encryption_decryption.asp?msg=749582#xx749582xx
-                                byte[] byteOut = ms.GetBuffer();
-                                return System.Convert.ToBase64String(
-                                    byteOut,
-                                    0,
-                                    (int)ms.Length);
-                            }
-                        }
-                    }
-                }
+                aes.Encrypt(nonce, plainText, data.AsSpan(EncryptionHeaderLength), tag, data.AsSpan(0, 1));
             }
+            return Convert.ToBase64String(data);
         }
 
         /// <summary>
-        /// Decrypt a previously encrypted string.
+        /// Decrypts a string encrypted with <see cref="EncryptString(string, byte[])"/>.
         /// </summary>
-        /// <param name="source">The source.</param>
-        /// <returns></returns>
-        /// <see href="http://www.codeproject.com/dotnet/encryption_decryption.asp" />
-        /// <see href="http://dobon.net/vb/dotnet/string/encryptstring.html" />
-        [Obsolete("Nur noch zum Lesen von Altdaten. Neue Daten mit EncryptString(source, key) und DecryptString(source, key) verarbeiten.")]
-        public static string DecryptString(string source)
+        /// <param name="source">The encrypted string.</param>
+        /// <param name="key">The secret key with <see cref="EncryptionKeyLength"/> bytes.</param>
+        /// <returns>The decrypted string, or the unchanged source if it is null or empty.</returns>
+        /// <exception cref="ArgumentNullException">thrown when <paramref name="key"/> is null</exception>
+        /// <exception cref="ArgumentException">thrown when <paramref name="key"/> has the wrong length</exception>
+        /// <exception cref="FormatException">thrown when <paramref name="source"/> is not valid Base64</exception>
+        /// <exception cref="CryptographicException">thrown when the key is wrong, the data was modified or has an unknown format</exception>
+        public static string DecryptString(string source, byte[] key)
         {
+            CheckEncryptionKey(key);
             if (string.IsNullOrEmpty(source))
             {
                 return source;
             }
-            else
+
+            var data = Convert.FromBase64String(source);
+            if (data.Length < EncryptionHeaderLength || data[0] != EncryptionVersion)
             {
-                // convert from Base64 to binary
-                byte[] bytIn = Convert.FromBase64String(source);
-                // create a MemoryStream with the input
-                using (MemoryStream ms = new MemoryStream(
-                    bytIn,
-                    0,
-                    bytIn.Length))
-                {
-                    byte[] bytKey = cryptKey;
-
-                    // set the private key.
-                    using (DESCryptoServiceProvider mobjCryptoService =
-                        new DESCryptoServiceProvider())
-                    {
-                        mobjCryptoService.Key = bytKey;
-                        mobjCryptoService.IV = bytKey;
-
-                        // create a Decryptor from the Provider Service instance
-                        using (ICryptoTransform encrypto =
-                            mobjCryptoService.CreateDecryptor())
-                        {
-                            // create Crypto Stream that transforms a 
-                            // stream using the decryption
-                            using (CryptoStream cs = new CryptoStream(
-                                ms,
-                                encrypto,
-                                CryptoStreamMode.Read))
-                            {
-                                // read out the result from the Crypto Stream
-                                using (StreamReader sr = new StreamReader(
-                                    cs,
-                                    Encoding.UTF8))
-                                {
-                                    return sr.ReadToEnd();
-                                }
-                            }
-                        }
-                    }
-                }
+                throw new CryptographicException("The encrypted data has an unknown format.");
             }
+
+            var nonce = data.AsSpan(1, EncryptionNonceLength);
+            var tag = data.AsSpan(1 + EncryptionNonceLength, EncryptionTagLength);
+            var plainText = new byte[data.Length - EncryptionHeaderLength];
+            using (var aes = new AesGcm(key, EncryptionTagLength))
+            {
+                aes.Decrypt(nonce, data.AsSpan(EncryptionHeaderLength), tag, plainText, data.AsSpan(0, 1));
+            }
+            return Encoding.UTF8.GetString(plainText);
         }
 
+        private static void CheckEncryptionKey(byte[] key)
+        {
+            // Bewusst ohne Argument.IsValid, damit der Schlüssel nicht protokolliert werden kann
+            if (key == null)
+            {
+                throw new ArgumentNullException(nameof(key));
+            }
+            if (key.Length != EncryptionKeyLength)
+            {
+                throw new ArgumentException($"The key must have {EncryptionKeyLength} bytes.", nameof(key));
+            }
+        }
     }
 }
