@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # Bricht ab, sobald ein direktes oder transitives Paket eine bekannte Sicherheitslücke hat
+      - name: Restore und Paketprüfung
+        run: dotnet restore Base.slnx -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low "-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904"
+
+      # Ohne Paketerzeugung, weil der Ausgabepfad in den Projekten fest eingetragen ist
+      - name: Build
+        run: dotnet build Base.slnx -c Release --no-restore -p:GeneratePackageOnBuild=false
+
+      - name: Tests
+        run: dotnet test --solution Base.slnx -c Release --no-build

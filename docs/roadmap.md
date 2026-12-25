@@ -13,6 +13,7 @@ Entwurf, Stand 2026-12-26. Die Punkte sind aus dem Code, den Build-Warnungen und
 - [x] `LogLeave<T>` bei `null` und unvollständiges Lesen in `StreamHelper` (CA2022) korrigiert
 - [x] `StringHelper.GenerateHash` liefert einen stabilen SHA-256-Hash statt `GetHashCode()`
 - [x] `EncryptString`/`DecryptString` mit AES-256-GCM und übergebenem Schlüssel, alte DES-Varianten als `[Obsolete]` markiert
+- [x] CI-Build mit GitHub Actions: Build, Tests und Prüfung auf anfällige Pakete
 
 ## 1. Sicherheit und Fehler
 
@@ -21,7 +22,6 @@ Entwurf, Stand 2026-12-26. Die Punkte sind aus dem Code, den Build-Warnungen und
 ## 2. Qualitätssicherung
 
 - [ ] **Tests ausbauen**: `StringHelper`, `ObjectHelper`, `Argument`.
-- [ ] **CI-Build einrichten** mit Build, Tests und Prüfung auf anfällige Pakete.
 - [ ] **Warnungen abbauen** (derzeit rund 380):
   - CA1507 (`nameof` verwenden): 127, weitgehend automatisch behebbar
   - Nullable-Warnungen (CS86xx, CS87xx): rund 220, schrittweise je Datei
