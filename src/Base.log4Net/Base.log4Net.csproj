@@ -19,7 +19,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
+    <!-- Direkt referenziert, weil Log4Net.AspNetCore sonst eine Version mit bekannten Sicherheitslücken einbindet -->
+    <PackageReference Include="log4net" Version="3.6.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging.Log4Net.AspNetCore" Version="10.0.0" />
   </ItemGroup>
 

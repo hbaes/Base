@@ -6,7 +6,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using Base.Interfaces;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
 namespace Base
@@ -194,8 +193,8 @@ namespace Base
                     }
                     else if(resultTypeName == "OkObjectResult")
                     {
-                        OkObjectResult res = result as OkObjectResult;
-                        resultValue = res.Value.ToString();
+                        // Zugriff per Reflection, damit keine Abhängigkeit zu ASP.NET Core MVC nötig ist
+                        resultValue = resultType.GetProperty("Value")?.GetValue(result)?.ToString() ?? string.Empty;
                     }
                     else
                     {
