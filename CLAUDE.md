@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Überblick
 
-.NET-Basisbibliotheken (net10.0), die als einzelne NuGet-Pakete ausgeliefert werden. Es gibt keine ausführbare Anwendung und kein Testprojekt.
+.NET-Basisbibliotheken (net10.0), die als einzelne NuGet-Pakete ausgeliefert werden. Es gibt keine ausführbare Anwendung. Tests liegen in `tests/Base.Tests` (xUnit v3).
 
 ## Befehle
 
@@ -17,9 +17,16 @@ dotnet build Base.slnx -p:GeneratePackageOnBuild=false -p:RestoreSources=https:/
 
 # Einzelnes Projekt
 dotnet build src/Base/Base.csproj -p:GeneratePackageOnBuild=false
+
+# Alle Tests
+dotnet test --solution Base.slnx -p:GeneratePackageOnBuild=false
+
+# Einzelne Testklasse
+dotnet test --project tests/Base.Tests/Base.Tests.csproj -p:GeneratePackageOnBuild=false --filter-class Base.Tests.Helpers.StreamHelperTests
 ```
 
 - **Ein normaler `dotnet build` erzeugt Pakete:** Alle Projekte setzen `GeneratePackageOnBuild` und legen die `.nupkg` im fest eingetragenen Pfad `C:\Users\Public\_nugetRepository\` ab.
+- **Tests:** `global.json` schaltet `dotnet test` auf die Microsoft Testing Platform um. Projekt und Solution müssen deshalb mit `--project` bzw. `--solution` angegeben werden.
 - **Versionen:** `<Version>` folgt dem Schema `1.yyyy.Mdd.Hmm` (`IncrementVersionOnBuild`). Im Repo gibt es kein Target dafür; `dotnet build` erhöht die Version nicht.
 - Der Build liefert mehrere hundert Warnungen (vor allem CA1507 und Nullable-Warnungen CS86xx). Das ist der Bestand, nicht die Folge einer neuen Änderung.
 

@@ -180,7 +180,7 @@ namespace Base
                 if (result == null)
                 {
                     resultTypeName = @"Null";
-                    resultValue = result.ToString();
+                    resultValue = string.Empty;
                 }
                 else
                 {

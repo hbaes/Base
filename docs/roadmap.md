@@ -9,17 +9,17 @@ Entwurf, Stand 2026-12-26. Die Punkte sind aus dem Code, den Build-Warnungen und
 - [x] Solution im Format `.slnx`
 - [x] Abhängigkeit von `Microsoft.AspNetCore.Mvc.Core` entfernt, damit auch die Lücken GHSA-c35g-x539-955v (hoch) und GHSA-6527-9fp8-r4x6 (mittel, `WebUtilities`)
 - [x] NuGet-Pakete auf den neuesten Stand der 10er-Linie gebracht, `log4net` direkt auf 3.6.0 (keine bekannten Lücken mehr)
+- [x] Testprojekt `tests/Base.Tests` angelegt (xUnit v3), bisher für `LogLeave<T>` und `StreamHelper`
+- [x] `LogLeave<T>` bei `null` und unvollständiges Lesen in `StreamHelper` (CA2022) korrigiert
 
 ## 1. Sicherheit und Fehler
 
-- [ ] **`LogLeave<T>` bei `null` korrigieren.** Ist das Ergebnis `null`, ruft die Methode `result.ToString()` auf und wirft eine `NullReferenceException`.
 - [ ] **`StringHelper.GenerateHash` korrigieren.** Laut Dokumentation MD5, tatsächlich `string.GetHashCode()`. Dieser Wert ist in .NET bei jedem Programmstart ein anderer und darf nicht gespeichert oder zwischen Prozessen verglichen werden.
 - [ ] **`EncryptString`/`DecryptString` ablösen.** Verwendet DES mit fest im Code hinterlegtem Schlüssel, der zugleich als IV dient. Das bietet keinen wirksamen Schutz. Neue Variante mit AES-GCM und übergebenem Schlüssel anbieten, die alte als `[Obsolete]` markieren und zum Lesen vorhandener Daten vorerst behalten.
-- [ ] **Unvollständiges Lesen in `StreamHelper` beheben** (CA2022, 3 Stellen). `Stream.Read` kann weniger Bytes liefern als angefordert; `ReadExactly` verwenden.
 
 ## 2. Qualitätssicherung
 
-- [ ] **Testprojekt anlegen.** Es gibt bisher keine Tests. Beginnen mit `StringHelper`, `ObjectHelper`, `Argument` und `StreamHelper`, möglichst vor den Korrekturen aus Abschnitt 1.
+- [ ] **Tests ausbauen**: `StringHelper`, `ObjectHelper`, `Argument`.
 - [ ] **CI-Build einrichten** mit Build, Tests und Prüfung auf anfällige Pakete.
 - [ ] **Warnungen abbauen** (derzeit rund 380):
   - CA1507 (`nameof` verwenden): 127, weitgehend automatisch behebbar

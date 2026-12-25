@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/Base.Tests/Base.Tests.csproj" />
+  </Folder>
   <Project Path="src/Base.EFCore/Base.EFCore.csproj" />
   <Project Path="src/Base.log4Net/Base.log4Net.csproj" />
   <Project Path="src/Base.Serilog/Base.Serilog.csproj" />
