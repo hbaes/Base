@@ -8,7 +8,7 @@
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <PackageOutputPath>C:\Users\Public\_nugetRepository\</PackageOutputPath>
     <IncrementVersionOnBuild>1.yyyy.Mdd.Hmm</IncrementVersionOnBuild>
-    <Version>1.2026.1226.31</Version>
+    <Version>1.2026.1226.34</Version>
   </PropertyGroup>
 
   <ItemGroup>
